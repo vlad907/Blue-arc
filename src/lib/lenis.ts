@@ -14,6 +14,9 @@ export function getLenis(): Lenis | null {
   return lenisInstance;
 }
 
+/** Space to leave above a scrolled-to section for the floating nav pill. */
+export const NAV_OFFSET = 84;
+
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,9 +27,7 @@ export function prefersReducedMotion(): boolean {
  * navbar height as an offset. Uses Lenis when available, native scroll otherwise.
  */
 export function smoothScrollTo(hashOrEl: string | HTMLElement) {
-  const navEl = document.querySelector("nav") as HTMLElement | null;
-  const headerH = navEl?.offsetHeight ?? 0;
-  const offset = -(headerH + 16);
+  const offset = -NAV_OFFSET;
 
   let target: HTMLElement | null = null;
   if (typeof hashOrEl === "string") {

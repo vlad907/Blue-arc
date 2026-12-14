@@ -3,18 +3,55 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { setLenis, prefersReducedMotion } from "@/lib/lenis";
+import { setLenis, prefersReducedMotion, smoothScrollTo } from "@/lib/lenis";
 
 /**
- * Initializes Lenis inertia scrolling and binds it to GSAP's ScrollTrigger so
- * every scroll-driven animation stays in perfect sync with the smoothed scroll
- * position. Disabled entirely when the user prefers reduced motion.
+ * Page-wide motion plumbing:
+ *  - Lenis inertia scrolling bound to GSAP's ScrollTrigger (off under reduced motion)
+ *  - every in-page "#section" link scrolls smoothly, clear of the floating nav
+ *  - `.btn` press ripple
  */
 export default function SmoothScrollProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // In-page anchors + button ripple (these work with or without Lenis).
+  useEffect(() => {
+    const reduced = prefersReducedMotion();
+
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const anchor = (e.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]');
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || "";
+      if (href.length <= 1 || !document.getElementById(href.slice(1))) return;
+      e.preventDefault();
+      smoothScrollTo(href);
+      history.pushState(null, "", href);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (reduced) return;
+      const btn = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(".btn");
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      const s = document.createElement("span");
+      s.className = "rip";
+      s.style.left = `${e.clientX - r.left}px`;
+      s.style.top = `${e.clientY - r.top}px`;
+      btn.appendChild(s);
+      s.addEventListener("animationend", () => s.remove());
+    };
+
+    document.addEventListener("click", onClick);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
+
   useEffect(() => {
     if (prefersReducedMotion()) {
       // Reveal everything immediately; native scroll stays in charge.
@@ -23,16 +60,9 @@ export default function SmoothScrollProvider({
       return;
     }
 
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.4,
-      wheelMultiplier: 1,
-    });
+    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, touchMultiplier: 1.4 });
     setLenis(lenis);
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
-    document.documentElement.classList.add("lenis-active");
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -46,6 +76,7 @@ export default function SmoothScrollProvider({
     const refresh = () => ScrollTrigger.refresh();
     const t = window.setTimeout(refresh, 350);
     window.addEventListener("load", refresh);
+    document.fonts?.ready.then(refresh).catch(() => {});
 
     return () => {
       window.clearTimeout(t);
@@ -53,7 +84,6 @@ export default function SmoothScrollProvider({
       gsap.ticker.remove(onRaf);
       lenis.destroy();
       setLenis(null);
-      document.documentElement.classList.remove("lenis-active");
     };
   }, []);
 

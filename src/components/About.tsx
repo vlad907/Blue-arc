@@ -1,18 +1,30 @@
 "use client";
-import React from "react";
-import { AnimatedText, ScrubText, Reveal, Counter } from "@/components/motion";
 
-const STATS: { label: string; value: React.ReactNode }[] = [
-  { label: "Based in", value: "Chico, CA" },
-  { label: "Service area", value: "Northern CA" },
+import React, { useLayoutEffect, useRef } from "react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/lenis";
+import { AnimatedText, ScrubText, Reveal } from "@/components/motion";
+
+const FACTS: { k: string; v: React.ReactNode; plain?: boolean }[] = [
+  { k: "Based in", v: "Chico, California" },
+  { k: "Owner", v: "Vlad Avdeev" },
+  { k: "Service area", v: "Chico · Paradise · Oroville · Durham · Magalia · Butte County" },
+  { k: "Response", v: "Same-day" },
+  { k: "Quotes", v: "Free. Project-based estimates available" },
+  { k: "Hours", v: "Mon–Fri, 9am–5pm PT" },
   {
-    label: "Core services",
-    value: <Counter value={6} suffix="" />,
+    k: "Also from us",
+    plain: true,
+    v: (
+      <>
+        <a href="https://bluvu.video" target="_blank" rel="noreferrer noopener">
+          Bluvu
+        </a>{" "}
+        — video wall software for NDI
+      </>
+    ),
   },
-  { label: "Response", value: "Same-day" },
 ];
-
-const SERVICE_AREAS = ["Chico", "Paradise", "Oroville", "Durham", "Magalia", "Butte County"];
 
 /** Concentric arcs radiating from the right edge — a signal / "blue arc" motif. */
 function SignalArcs() {
@@ -21,13 +33,13 @@ function SignalArcs() {
     <svg
       aria-hidden="true"
       viewBox="0 0 600 1200"
-      className="pointer-events-none absolute right-0 top-1/2 -z-10 hidden h-[72rem] max-h-[140%] w-auto -translate-y-1/2 lg:block"
+      className="signal-arcs"
       fill="none"
     >
       <defs>
         <linearGradient id="arc-fade" x1="1" y1="0" x2="0" y2="0">
-          <stop offset="0" stopColor="#60a5fa" />
-          <stop offset="1" stopColor="#2563eb" stopOpacity="0.35" />
+          <stop offset="0" stopColor="#00d4ff" />
+          <stop offset="1" stopColor="#2f7bff" stopOpacity="0.35" />
         </linearGradient>
       </defs>
       {radii.map((r, i) => (
@@ -42,96 +54,110 @@ function SignalArcs() {
           style={
             {
               animationDelay: `${i * 0.32}s`,
-              "--arc-max": `${0.6 - i * 0.07}`,
-              "--arc-min": `${0.14 - i * 0.015}`,
+              "--arc-max": `${0.55 - i * 0.065}`,
+              "--arc-min": `${0.12 - i * 0.012}`,
             } as React.CSSProperties
           }
         />
       ))}
-      <circle cx="600" cy="600" r="10" fill="#60a5fa" />
+      <circle cx="600" cy="600" r="10" fill="#00d4ff" />
     </svg>
   );
 }
 
-const About = () => {
-  return (
-    <section
-      id="about"
-      className="relative isolate overflow-hidden bg-neutral-950 py-24 sm:py-32"
-    >
-      <div
-        className="absolute inset-0 -z-10 opacity-90"
-        aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(80rem 40rem at 10% 10%, rgba(56,189,248,0.08) 0%, rgba(2,6,23,0) 60%), radial-gradient(60rem 40rem at 100% 50%, rgba(37,99,235,0.14) 0%, rgba(2,6,23,0) 65%)",
-        }}
-      />
-      <SignalArcs />
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·#%<>";
 
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <span className="font-display text-sm font-medium uppercase tracking-[0.3em] text-blue-400">
-          03 — Who we are
-        </span>
-        <AnimatedText
-          as="h2"
-          text="About Blue Arc Networks"
-          className="font-display mt-4 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl"
-        />
+/** About: the story in one paragraph that lights up as you read, then the facts as a spec sheet. */
+export default function About() {
+  const rootRef = useRef<HTMLElement | null>(null);
+
+  // Spec rows scan in and their values decode.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || prefersReducedMotion()) return;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>(".spec-row"));
+    const timers: number[] = [];
+    let alive = true;
+
+    const scramble = (dd: HTMLElement) => {
+      const text = dd.textContent ?? "";
+      const t0 = performance.now();
+      dd.setAttribute("aria-label", text);
+      const tick = () => {
+        if (!alive) return;
+        const k = (performance.now() - t0) / 900;
+        const shown = Math.floor(k * text.length);
+        dd.textContent =
+          k >= 1
+            ? text
+            : text.slice(0, shown) +
+              [...text.slice(shown)]
+                .map((ch) => (ch === " " ? " " : CHARS[(Math.random() * CHARS.length) | 0]))
+                .join("");
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      tick();
+    };
+
+    const ctx = gsap.context(() => {
+      gsap.set(rows, { autoAlpha: 0 });
+      ScrollTrigger.batch(rows, {
+        start: "top 90%",
+        once: true,
+        onEnter: (batch) =>
+          batch.forEach((row, i) => {
+            timers.push(
+              window.setTimeout(() => {
+                gsap.to(row, { autoAlpha: 1, duration: 0.3 });
+                row.classList.add("scan");
+                const dd = row.querySelector<HTMLElement>("dd[data-scramble]");
+                if (dd) scramble(dd);
+              }, i * 110)
+            );
+          }),
+      });
+    }, root);
+
+    return () => {
+      alive = false;
+      timers.forEach((t) => window.clearTimeout(t));
+      ctx.revert();
+    };
+  }, []);
+
+  return (
+    <section className="sec about" id="about" ref={rootRef}>
+      <SignalArcs />
+      <div className="wrap">
+        <div className="sec-head">
+          <p className="eyebrow">
+            <span className="idx">04</span>Who we are
+          </p>
+          <AnimatedText as="h2" text="Locally owned. Hands-on." className="display h2" />
+        </div>
 
         <ScrubText
           as="p"
           text="Blue Arc Networks is a locally owned IT and low-voltage company based in Chico, California, led by Vlad Avdeev. We provide hands-on IT support, network design, structured cabling, and surveillance camera installation for offices, retail, and job sites across Butte County and Northern California."
-          className="font-display mt-12 max-w-4xl text-2xl font-medium leading-snug text-white sm:text-4xl"
+          className="about-lede"
         />
 
-        <Reveal as="p" className="mt-8 max-w-2xl text-base leading-7 text-neutral-400">
+        <Reveal as="p" className="sub mt-8">
           Our focus is simple: reliable systems, clean installs, and clear
           communication. From a single workstation issue to a full network and
           camera deployment, we treat every project like it has to keep working
           long after we leave.
         </Reveal>
 
-        <div className="mt-10">
-          <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-neutral-500">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-blue-400" />
-            </span>
-            Onsite across
-          </p>
-          <Reveal as="ul" stagger={0.06} y={14} duration={0.6} className="mt-4 flex flex-wrap gap-2">
-            {SERVICE_AREAS.map((area) => (
-              <li
-                key={area}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-sm text-neutral-200 backdrop-blur transition-colors hover:border-blue-400/50 hover:text-white"
-              >
-                {area}
-              </li>
-            ))}
-          </Reveal>
-        </div>
-
-        <Reveal
-          as="dl"
-          stagger={0.1}
-          y={40}
-          className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/10 pt-12 sm:grid-cols-4"
-        >
-          {STATS.map((stat) => (
-            <div key={stat.label}>
-              <dt className="text-xs uppercase tracking-wider text-neutral-500">
-                {stat.label}
-              </dt>
-              <dd className="font-display mt-2 text-3xl font-semibold text-white sm:text-4xl">
-                {stat.value}
-              </dd>
+        <dl className="spec glass mt-14">
+          {FACTS.map((f) => (
+            <div className="spec-row" key={f.k}>
+              <dt>{f.k}</dt>
+              <dd data-scramble={f.plain ? undefined : ""}>{f.v}</dd>
             </div>
           ))}
-        </Reveal>
+        </dl>
       </div>
     </section>
   );
-};
-
-export default About;
+}

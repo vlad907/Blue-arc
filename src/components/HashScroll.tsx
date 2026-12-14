@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { getLenis } from "@/lib/lenis";
+import { getLenis, NAV_OFFSET } from "@/lib/lenis";
 
 /**
  * Handles deep links to a section (e.g. a Google "Contact" result →
@@ -24,8 +24,7 @@ export default function HashScroll() {
       if (cancelled) return;
       const target = document.getElementById(id);
       if (!target) return;
-      const navEl = document.querySelector("nav") as HTMLElement | null;
-      const offset = -((navEl?.offsetHeight ?? 0) + 16);
+      const offset = -NAV_OFFSET;
       const lenis = getLenis();
       if (lenis) {
         lenis.scrollTo(target, { offset, immediate: true });

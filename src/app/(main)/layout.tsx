@@ -1,44 +1,32 @@
-import NavBar from "@/components/NavBar";
+import SiteShell from "@/components/SiteShell";
 import Hero from "@/components/Hero";
+import MarqueeBand from "@/components/MarqueeBand";
+import Why from "@/components/Why";
 import Services from "@/components/services";
 import InstagramWork from "@/components/InstagramWork";
-import WhyChoose from "@/components/WhyChoose";
+import About from "@/components/About";
 import Trustedby from "@/components/trustedby";
 import Contact from "@/components/Contact";
-import About from "@/components/About";
-import Footer from "@/components/Footer";
-import MobileCallCTA from "@/components/MobileCallCTA";
-import MarqueeBand from "@/components/MarqueeBand";
-import SmoothScrollProvider from "@/components/motion/SmoothScrollProvider";
-import Cursor from "@/components/motion/Cursor";
-import Preloader from "@/components/Preloader";
-import ScrollProgress from "@/components/ScrollProgress";
-import HashScroll from "@/components/HashScroll";
-import SpotlightEffect from "@/components/motion/SpotlightEffect";
+import Finale from "@/components/Finale";
 import { getTrusted } from "@/lib/trusted";
 
+/* Sections are in page order. Why and Services pin while you scroll, so the
+   order here is also the order their scroll triggers must be created in. */
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
   const trusted = await getTrusted();
 
   return (
-    <SmoothScrollProvider>
-      <Preloader />
-      <Cursor />
-      <ScrollProgress />
-      <HashScroll />
-      <SpotlightEffect />
-      <NavBar />
+    <SiteShell>
       <Hero />
       <MarqueeBand />
+      <Why />
       <Services />
       <InstagramWork />
       <About />
-      <WhyChoose />
       <Trustedby logos={trusted} />
       <Contact />
-      <Footer />
-      <MobileCallCTA />
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-    </SmoothScrollProvider>
+      <Finale />
+      {children}
+    </SiteShell>
   );
 }

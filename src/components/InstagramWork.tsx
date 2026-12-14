@@ -354,38 +354,25 @@ export default function InstagramWork() {
   const reelCount = IG_ITEMS.filter((i) => i.type === "reel").length;
 
   return (
-    <section
-      ref={sectionRef}
-      id="ourwork"
-      className="relative isolate overflow-hidden bg-gradient-to-b from-neutral-950 to-neutral-900 py-20 sm:py-28"
-    >
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-blue-950/20 via-transparent to-neutral-950" />
-
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="font-display flex items-center gap-2 text-sm font-medium uppercase tracking-[0.3em] text-blue-400">
-              02 — Our Work
-            </span>
-            <AnimatedText
-              as="h2"
-              text="Straight from the field"
-              className="font-display mt-3 max-w-2xl text-4xl font-semibold tracking-tight text-white sm:text-6xl"
-            />
-            <Reveal
-              as="p"
-              className="mt-4 flex flex-wrap items-center gap-2 text-neutral-300/90"
-            >
+    <section ref={sectionRef} id="ourwork" className="sec">
+      <div className="wrap">
+        <div className="sec-head sm:grid-cols-[1fr_auto] sm:items-end">
+          <div className="grid gap-5">
+            <p className="eyebrow">
+              <span className="idx">03</span>Our work
+            </p>
+            <AnimatedText as="h2" text="Straight from the field." className="display h2" />
+            <Reveal as="p" className="sub flex flex-wrap items-center gap-2">
               <span>Real jobs, posted live to Instagram</span>
-              <span aria-hidden className="text-neutral-600">
+              <span aria-hidden style={{ color: "var(--faint)" }}>
                 ·
               </span>
               <a
                 href={IG_PROFILE}
                 target="_blank"
                 rel="noreferrer noopener"
-                data-cursor="true"
-                className="inline-flex items-center gap-1.5 font-medium text-blue-300 transition hover:text-blue-200"
+                className="inline-flex items-center gap-1.5 font-medium"
+                style={{ color: "var(--cyan)" }}
               >
                 <InstagramIcon className="h-4 w-4" />
                 {IG_HANDLE}
@@ -393,59 +380,52 @@ export default function InstagramWork() {
             </Reveal>
           </div>
 
-          <Magnetic strength={0.35} className="shrink-0">
+          <Magnetic strength={0.3} className="shrink-0">
             <a
               href={IG_PROFILE}
               target="_blank"
               rel="noreferrer noopener"
-              data-cursor="Follow"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-black/30 transition hover:brightness-110"
+              className="btn btn-ghost"
             >
-              <InstagramIcon className="h-5 w-5" />
-              Follow our work
+              <span className="btn-in">
+                <InstagramIcon className="h-4 w-4" />
+                Follow our work
+              </span>
             </a>
           </Magnetic>
         </div>
       </div>
 
       {/* Full-bleed, auto-scrolling strip of posts and reels */}
-      <div className="relative mt-10">
+      <div className="relative">
         <div
           ref={scrollerRef}
           role="region"
           aria-label="Recent Instagram posts and reels"
           tabIndex={0}
-          className="no-scrollbar flex gap-6 overflow-x-auto px-5 py-4 focus:outline-none sm:px-8 lg:px-[max(2rem,calc((100vw-72rem)/2+2rem))]"
+          className="no-scrollbar flex gap-6 overflow-x-auto px-5 py-4 focus:outline-none sm:px-8 lg:px-[max(var(--gut),calc((100vw-var(--max))/2))]"
         >
           {IG_ITEMS.map((item) => (
             <IgTile key={item.code} item={item} />
           ))}
         </div>
         {/* edge fades */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-neutral-950 to-transparent sm:w-20" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-neutral-950 to-transparent sm:w-20" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#080a0f] to-transparent sm:w-20" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#080a0f] to-transparent sm:w-20" />
       </div>
 
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="wrap">
         <div className="mt-6 flex items-center gap-4">
-          <div className="h-px flex-1 overflow-hidden bg-white/10">
-            <div ref={progressRef} className="h-full w-full origin-left scale-x-0 bg-blue-500" />
+          <div className="h-px flex-1 overflow-hidden" style={{ background: "var(--line)" }}>
+            <div
+              ref={progressRef}
+              className="h-full w-full origin-left scale-x-0"
+              style={{ background: "linear-gradient(90deg, var(--blue), var(--cyan))" }}
+            />
           </div>
-          <p className="shrink-0 text-xs font-medium uppercase tracking-[0.2em] text-neutral-500">
+          <p className="mono shrink-0 text-xs uppercase tracking-[0.16em]" style={{ color: "var(--faint)" }}>
             {IG_ITEMS.length - reelCount} posts · {reelCount} reels
           </p>
-        </div>
-
-        <div className="mt-14 text-center">
-          <Magnetic strength={0.4}>
-            <a
-              href="#contact"
-              data-cursor="Get started"
-              className="inline-flex items-center justify-center rounded-full bg-blue-500 px-8 py-4 font-semibold text-white transition hover:bg-blue-400"
-            >
-              Tell Us About Your Project
-            </a>
-          </Magnetic>
         </div>
       </div>
     </section>

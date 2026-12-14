@@ -1,29 +1,22 @@
 import "./globals.css";
 import { assetPath } from "@/lib/asset-path";
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 
 const GTM_ID = "GTM-WQVC2M5X";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
+/* Fonts are the same three bluvu.video uses, served by Fontshare. */
+const FONT_CSS = [
+  "https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap",
+  "https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap",
+  "https://api.fontshare.com/v2/css?f[]=jet-brains-mono@400,500&display=swap",
+];
 
 const SITE_URL = "https://bluearcnetworks.tech";
 const iconSrc = assetPath("/logos/Blue-arc.png");
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#05070b",
   width: "device-width",
   initialScale: 1,
 };
@@ -187,8 +180,13 @@ const localBusinessJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`dark ${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className="dark">
       <head>
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+        {FONT_CSS.map((href) => (
+          <link key={href} rel="stylesheet" href={href} />
+        ))}
         {/* Google Tag Manager */}
         <Script id="gtm" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -199,7 +197,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </Script>
         {/* End Google Tag Manager */}
       </head>
-      <body className="bg-neutral-950 text-neutral-100 antialiased">
+      <body>
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe

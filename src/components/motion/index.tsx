@@ -33,12 +33,12 @@ export function Reveal({
   children,
   className,
   as: Tag = "div",
-  y = 44,
+  y = 28,
   delay = 0,
-  duration = 1,
+  duration = 0.95,
   stagger,
   scaleFrom = 1,
-  start = "top 85%",
+  start = "top 90%",
   id,
 }: RevealProps) {
   const ref = useRef<HTMLElement | null>(null);
@@ -61,9 +61,9 @@ export function Reveal({
           scale: 1,
           duration,
           delay,
-          ease: "power3.out",
+          ease: "expo.out",
           stagger: stagger ?? undefined,
-          scrollTrigger: { trigger: el, start },
+          scrollTrigger: { trigger: el, start, once: true },
         }
       );
     }, el);
@@ -99,7 +99,7 @@ export function AnimatedText({
   text,
   className,
   as: Tag = "div",
-  stagger = 0.08,
+  stagger = 0.06,
   delay = 0,
   start = "top 88%",
 }: AnimatedTextProps) {
@@ -113,14 +113,16 @@ export function AnimatedText({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el.querySelectorAll<HTMLElement>(".at-inner"),
-        { yPercent: 120 },
+        { yPercent: 115, opacity: 0, filter: "blur(12px)" },
         {
           yPercent: 0,
-          duration: 1,
-          ease: "power4.out",
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: 1.15,
+          ease: "expo.out",
           stagger,
           delay,
-          scrollTrigger: { trigger: el, start },
+          scrollTrigger: { trigger: el, start, once: true },
         }
       );
     }, el);
@@ -133,9 +135,9 @@ export function AnimatedText({
       {words.map((word, i) => (
         <span
           key={i}
-          className="at-mask inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom"
+          className="at-mask"
         >
-          <span className="at-inner inline-block will-change-transform">
+          <span className="at-inner">
             {word}
           </span>
           {i < words.length - 1 ? " " : ""}
@@ -183,7 +185,7 @@ export function ScrubText({ text, className, as: Tag = "p" }: ScrubTextProps) {
   return (
     <Tag ref={ref as React.Ref<HTMLElement>} className={className}>
       {words.map((word, i) => (
-        <span key={i} className="scrub-word opacity-25 transition-none">
+        <span key={i} className="scrub-word">
           {word}
           {i < words.length - 1 ? " " : ""}
         </span>

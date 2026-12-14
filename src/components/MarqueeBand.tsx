@@ -1,58 +1,56 @@
-"use client";
-
 import React from "react";
-import { Marquee } from "@/components/motion";
 
-const KEYWORDS = [
-  "IT Support",
-  "Business Wi-Fi",
-  "Surveillance",
-  "Structured Cabling",
-  "Network Design",
-  "Server Infrastructure",
-  "Commercial AV",
+/** What we install and support — everything here is named in the services below. */
+const ROW_A = [
+  "Cat6 cabling",
+  "Fiber runs",
+  "Patch panels",
+  "PoE drops",
+  "Wi-Fi surveys",
+  "Access points",
+  "Routers & switches",
+  "Firewalls",
+  "VLANs",
+  "VPN & remote access",
 ];
 
-function Row({
-  direction,
-  variant,
-}: {
-  direction: 1 | -1;
-  variant: "solid" | "outline";
-}) {
+const ROW_B = [
+  "IP cameras",
+  "NVR / DVR",
+  "Windows Server",
+  "Linux servers",
+  "Active Directory",
+  "Backups",
+  "Workstations",
+  "Printers & peripherals",
+  "Video walls",
+  "Conference room AV",
+];
+
+function Row({ items, reverse }: { items: string[]; reverse?: boolean }) {
   return (
-    <Marquee direction={direction} baseSpeed={28}>
-      {KEYWORDS.map((word) => (
-        <span key={word} className="flex items-center">
-          <span
-            className={`font-display px-6 text-4xl font-semibold uppercase tracking-tight sm:px-8 sm:text-6xl md:text-7xl ${
-              variant === "outline" ? "text-stroke" : "text-white"
-            }`}
-          >
-            {word}
+    <div className={`marquee${reverse ? " rev" : ""}`}>
+      <div className="marquee-track">
+        {items.map((t) => (
+          <span key={t} className="badge">
+            {t}
           </span>
-          <span className="text-blue-500 text-3xl sm:text-5xl" aria-hidden>
-            ✦
+        ))}
+        {items.map((t) => (
+          <span key={`${t}-dup`} className="badge" aria-hidden="true">
+            {t}
           </span>
-        </span>
-      ))}
-    </Marquee>
+        ))}
+      </div>
+    </div>
   );
 }
 
 export default function MarqueeBand() {
   return (
-    <section
-      aria-hidden
-      className="relative isolate overflow-hidden border-y border-white/10 bg-neutral-950 py-6 sm:py-10"
-    >
-      <div className="flex flex-col gap-2 sm:gap-4">
-        <Row direction={-1} variant="solid" />
-        <Row direction={1} variant="outline" />
-      </div>
-      {/* edge fades */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-neutral-950 to-transparent sm:w-40" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-neutral-950 to-transparent sm:w-40" />
+    <section className="marquee-sec" aria-label="What we install and support">
+      <Row items={ROW_A} />
+      <Row items={ROW_B} reverse />
     </section>
   );
 }
